@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="شغلي" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>شغلي | إدارة المشاريع والدفعات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-soft: rgba(79, 70, 229, 0.12);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --info: #0ea5e9;
+      --info-soft: rgba(14, 165, 233, 0.13);
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 18px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary-soft: rgba(99, 102, 241, 0.22);
+      --green-soft: rgba(16, 185, 129, 0.2);
+      --danger-soft: rgba(239, 68, 68, 0.2);
+      --warning-soft: rgba(245, 158, 11, 0.2);
+      --info-soft: rgba(14, 165, 233, 0.2);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(92px + var(--safe-bottom));
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .app-shell { max-width: 540px; margin: 0 auto; padding: 12px 14px 24px; }
+
+    /* Header */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 2px 14px; position: sticky; top: 0; background: var(--bg); z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: #fff; display: grid; place-items: center;
+      font-size: 19px; font-weight: 800; box-shadow: 0 4px 12px rgba(79,70,229,0.3);
+    }
+    .brand-title { font-size: 18px; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+    .topbar-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); display: grid; place-items: center;
+      font-size: 17px; cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    /* Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+
+    /* Hero */
+    .hero-card {
+      background: linear-gradient(135deg, #4f46e5 0%, #1d4ed8 100%);
+      color: #fff; border: none; position: relative; overflow: hidden;
+    }
+    .hero-card::after {
+      content: ''; position: absolute; width: 170px; height: 170px;
+      border-radius: 50%; background: rgba(255,255,255,0.08);
+      top: -55px; left: -45px; pointer-events: none;
+    }
+    .hero-label { font-size: 12px; opacity: 0.9; font-weight: 600; }
+    .hero-amount { font-size: 30px; font-weight: 800; line-height: 1.25; margin: 2px 0; }
+    .hero-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.18);
+    }
+    .hero-stat-label { font-size: 11px; opacity: 0.85; }
+    .hero-stat-val { font-size: 14px; font-weight: 800; }
+
+    /* Badges */
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 9px;
+      border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .badge-new { background: var(--info-soft); color: var(--info); }
+    .badge-active { background: var(--primary-soft); color: var(--primary); }
+    body.dark .badge-active { color: #a5b4fc; }
+    .badge-revisions { background: var(--warning-soft); color: #b45309; }
+    body.dark .badge-revisions { color: #fbbf24; }
+    .badge-done { background: var(--green-soft); color: #047857; }
+    body.dark .badge-done { color: #34d399; }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+
+    /* Progress */
+    .progress-track {
+      height: 7px; background: var(--surface-2); border-radius: 99px;
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; border-radius: 99px; background: var(--green); transition: width 0.35s ease; }
+
+    /* Filter Chips */
+    .chips-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 13px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-family: inherit;
+      font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Project Card */
+    .proj-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+      box-shadow: var(--shadow); cursor: pointer; transition: transform 0.12s;
+    }
+    .proj-card:active { transform: scale(0.985); }
+    .proj-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .proj-title { font-size: 15px; font-weight: 800; }
+    .proj-client { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .proj-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+
+    /* List Items */
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .list-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .item-info { min-width: 0; flex: 1; }
+    .item-title { font-size: 13.5px; font-weight: 700; }
+    .item-sub { font-size: 11.5px; color: var(--text-muted); }
+    .checkbox-btn {
+      width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--border);
+      background: transparent; display: grid; place-items: center; cursor: pointer;
+      color: #fff; font-size: 13px; flex-shrink: 0;
+    }
+    .checkbox-btn.checked { background: var(--green); border-color: var(--green); }
+    .mini-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-muted); cursor: pointer;
+      display: grid; place-items: center; font-size: 13px; flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 14px;
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; color: var(--text-muted); }
+    .form-control {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--surface-2);
+      color: var(--text); font-family: inherit; font-size: 14px; outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Smart Task Bar */
+    .smart-bar {
+      display: flex; gap: 6px; align-items: center;
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 5px; margin-bottom: 10px;
+    }
+    .smart-bar input {
+      flex: 1; border: none; background: transparent; color: var(--text);
+      font-family: inherit; font-size: 13.5px; padding: 6px; outline: none; min-width: 0;
+    }
+    .smart-btn {
+      width: 34px; height: 34px; border-radius: 9px; border: none;
+      display: grid; place-items: center; font-size: 15px; cursor: pointer; flex-shrink: 0;
+    }
+    .smart-btn.mic { background: var(--danger-soft); color: var(--danger); }
+    .smart-btn.mic.recording { background: var(--danger); color: #fff; animation: pulse 1s infinite; }
+    .smart-btn.add { background: var(--primary); color: #fff; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + var(--safe-bottom)); z-index: 40;
+      display: flex; justify-content: center;
+    }
+    .bottom-nav-inner {
+      width: 100%; max-width: 540px;
+      display: grid; grid-template-columns: 1fr 1fr auto 1fr; align-items: center; gap: 4px;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-family: inherit; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 4px; cursor: pointer;
+    }
+    .nav-btn .nav-ico { font-size: 20px; line-height: 1.1; }
+    .nav-btn.active { color: var(--primary); }
+    .fab-btn {
+      width: 52px; height: 52px; border-radius: 17px; border: none;
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: #fff; font-size: 26px; font-weight: 700;
+      display: grid; place-items: center; cursor: pointer;
+      margin-top: -20px; box-shadow: 0 8px 20px rgba(79,70,229,0.4);
+    }
+
+    /* Views & Modals */
+    .view { display: none; }
+    .view.active { display: block; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      backdrop-filter: blur(3px); z-index: 60;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border-radius: 24px 24px 0 0;
+      padding: 18px 16px calc(22px + var(--safe-bottom));
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(35px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-title { font-size: 16px; font-weight: 800; }
+    .close-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: none;
+      background: var(--surface-2); color: var(--text); font-size: 18px; cursor: pointer;
+    }
+
+    .seg-tabs {
+      display: flex; background: var(--surface-2); padding: 4px;
+      border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .seg-tab {
+      flex: 1; padding: 7px 6px; border: none; background: transparent;
+      color: var(--text-muted); font-family: inherit; font-size: 12.5px; font-weight: 700;
+      border-radius: 9px; cursor: pointer;
+    }
+    .seg-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+    .snap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .snap-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .snap-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .snap-val { font-size: 16px; font-weight: 800; margin-top: 3px; }
+    .empty-state { text-align: center; padding: 20px 10px; color: var(--text-muted); font-size: 13px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: calc(82px + var(--safe-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 10px 16px;
+      border-radius: 14px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Printable Invoice Area */
+    #printInvoice { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printInvoice, #printInvoice * { visibility: visible; }
+      #printInvoice {
+        display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+        background: #fff; color: #0f172a; padding: 28px; font-family: 'Cairo', sans-serif;
+      }
+      .inv-box { border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+      .inv-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+      .inv-table th, .inv-table td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: right; font-size: 13px; }
+      .inv-table th { background: #f8fafc; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">ش</div>
+        <div>
+          <div class="brand-title">شغلي</div>
+          <div class="brand-sub" id="studioSub">إدارة المشاريع والدفعات</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="privacyBtn" title="إخفاء الأرقام" onclick="togglePrivacy()">👁️</button>
+        <button class="icon-btn" id="themeBtn" title="الوضع الليلي" onclick="toggleTheme()">🌙</button>
+        <button class="icon-btn" title="الإعدادات" onclick="openSettingsModal()">⚙️</button>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="view active">
+      <div class="card hero-card">
+        <div class="hero-label">إجمالي الفلوس اللي ليك بره (المتبقي)</div>
+        <div class="hero-amount" id="heroRemaining">0 ج.م</div>
+        <div class="hero-grid">
+          <div>
+            <div class="hero-stat-label">المُحصّل</div>
+            <div class="hero-stat-val" id="heroCollected">0 ج.م</div>
+          </div>
+          <div>
+            <div class="hero-stat-label">مشاريع شغالة</div>
+            <div class="hero-stat-val" id="heroActiveCount">0</div>
+          </div>
+          <div>
+            <div class="hero-stat-label">تاسكات معلقة</div>
+            <div class="hero-stat-val" id="heroPendingTasks">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Tasks Across All Projects -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">✅ تاسكات وتعديلات لسه مخلصتش</div>
+          <span class="badge badge-revisions" id="pendingTasksBadge">0</span>
+        </div>
+        <div id="globalTasksList"></div>
+      </div>
+
+      <!-- Active Projects Quick List -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💼 مشاريع شغالة حالياً</div>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('projects')">الكل</button>
+        </div>
+        <div id="homeProjectsList"></div>
+      </div>
+
+      <!-- Demo Banner -->
+      <div id="demoBanner" class="card" style="display:none; text-align:center;">
+        <div style="font-weight:800; margin-bottom:6px">أهلاً بيك في "شغلي"! 👋</div>
+        <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px">سجّل أول مشروع بالزر (+) تحت، أو حمّل مشاريع تجريبية عشان تشوف التطبيق وهو شغال.</div>
+        <button class="btn btn-primary btn-block" onclick="loadDemoData()">✨ تحميل بيانات تجريبية</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PROJECTS ==================== -->
+    <section id="view-projects" class="view">
+      <div class="form-group" style="margin-bottom:10px">
+        <input type="text" class="form-control" id="projSearch" placeholder="🔍 ابحث باسم المشروع أو العميل..." oninput="renderProjects()" />
+      </div>
+      <div class="chips-row" id="statusFilterChips">
+        <button class="chip active" onclick="setStatusFilter('all', this)">الكل</button>
+        <button class="chip" onclick="setStatusFilter('new', this)">جديد</button>
+        <button class="chip" onclick="setStatusFilter('active', this)">شغال</button>
+        <button class="chip" onclick="setStatusFilter('revisions', this)">تعديلات</button>
+        <button class="chip" onclick="setStatusFilter('done', this)">تم التسليم</button>
+      </div>
+      <div id="projectsList"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: FINANCE ==================== -->
+    <section id="view-finance" class="view">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px">💰 الملخص المالي لكل المشاريع</div>
+        <div class="snap-grid">
+          <div class="snap-box">
+            <div class="snap-label">إجمالي قيمة المشاريع</div>
+            <div class="snap-val" id="finTotalValue">0 ج.م</div>
+          </div>
+          <div class="snap-box">
+            <div class="snap-label">المُحصّل حتى الآن</div>
+            <div class="snap-val" style="color:var(--green)" id="finCollected">0 ج.م</div>
+          </div>
+          <div class="snap-box">
+            <div class="snap-label">المتبقي عند العملاء</div>
+            <div class="snap-val" style="color:var(--danger)" id="finRemaining">0 ج.م</div>
+          </div>
+          <div class="snap-box">
+            <div class="snap-label">عدد الدفعات المستلمة</div>
+            <div class="snap-val" id="finPayCount">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px">🧾 سجل كل الدفعات المستلمة</div>
+        <div id="allPaymentsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+        <span class="nav-ico">🏠</span><span>الخلاصة</span>
+      </button>
+      <button class="nav-btn" id="nav-projects" onclick="switchTab('projects')">
+        <span class="nav-ico">💼</span><span>المشاريع</span>
+      </button>
+      <button class="fab-btn" title="مشروع جديد" onclick="openProjectModal()">+</button>
+      <button class="nav-btn" id="nav-finance" onclick="switchTab('finance')">
+        <span class="nav-ico">💰</span><span>المالية</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">تم الحفظ</div>
+
+  <!-- Printable Invoice Container -->
+  <div id="printInvoice"></div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Add / Edit Project Modal -->
+  <div class="modal-backdrop" id="projectModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="projModalTitle">💼 مشروع جديد</div>
+        <button class="close-btn" onclick="closeModal('projectModal')">×</button>
+      </div>
+      <input type="hidden" id="editProjId" />
+      <div class="form-group">
+        <label class="form-label">اسم المشروع</label>
+        <input type="text" class="form-control" id="pName" placeholder="مثلاً: تصميم شقة التجمع / موديل فيلا" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">اسم العميل</label>
+          <input type="text" class="form-control" id="pClient" placeholder="مثلاً: م. كريم" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الواتساب (اختياري)</label>
+          <input type="tel" class="form-control" id="pPhone" placeholder="010xxxxxxxx" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">القيمة الإجمالية</label>
+          <input type="number" class="form-control" id="pTotal" placeholder="مثلاً 8000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">موعد التسليم</label>
+          <input type="date" class="form-control" id="pDue" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">حالة المشروع</label>
+        <select class="form-control" id="pStatus">
+          <option value="new">جديد</option>
+          <option value="active" selected>شغال</option>
+          <option value="revisions">تعديلات</option>
+          <option value="done">تم التسليم</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ملاحظات أو رابط الملفات (اختياري)</label>
+        <textarea class="form-control" id="pNotes" rows="2" placeholder="تفاصيل الاتفاق أو رابط Drive..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveProject()">حفظ المشروع</button>
+    </div>
+  </div>
+
+  <!-- Project Detail Modal -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="detTitle">اسم المشروع</div>
+          <div style="font-size:12px; color:var(--text-muted)" id="detClient">العميل</div>
+        </div>
+        <button class="close-btn" onclick="closeModal('detailModal')">×</button>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+        <select class="form-control" id="detStatus" style="width:auto; padding:6px 10px; font-size:12px; font-weight:700;" onchange="changeDetailStatus()">
+          <option value="new">🔵 جديد</option>
+          <option value="active">🟣 شغال</option>
+          <option value="revisions">🟠 تعديلات</option>
+          <option value="done">🟢 تم التسليم</option>
+        </select>
+        <button class="btn btn-green btn-sm" id="detWaBtn" onclick="openClientWhatsApp()">💬 واتساب</button>
+        <button class="btn btn-outline btn-sm" onclick="shareStatementWA()">📤 كشف حساب</button>
+        <button class="btn btn-outline btn-sm" onclick="printProjectInvoice()">📄 فاتورة PDF</button>
+        <button class="btn btn-outline btn-sm" onclick="editActiveProject()">✏️</button>
+      </div>
+
+      <!-- Money Summary -->
+      <div class="snap-grid" style="margin-bottom:12px;">
+        <div class="snap-box" style="padding:10px;">
+          <div class="snap-label">المستلم من الإجمالي</div>
+          <div class="snap-val" style="color:var(--green); font-size:15px;" id="detPaid">0 / 0</div>
+        </div>
+        <div class="snap-box" style="padding:10px;">
+          <div class="snap-label">المتبقي ليك</div>
+          <div class="snap-val" style="color:var(--danger); font-size:15px;" id="detRemain">0</div>
+        </div>
+      </div>
+
+      <!-- Sub Tabs -->
+      <div class="seg-tabs">
+        <button class="seg-tab active" id="detTabTasks" onclick="switchDetailSub('tasks')">✅ التاسكات والتعديلات</button>
+        <button class="seg-tab" id="detTabPays" onclick="switchDetailSub('payments')">💵 الدفعات</button>
+      </div>
+
+      <!-- Tasks Section -->
+      <div id="det-sub-tasks">
+        <div class="smart-bar">
+          <input type="text" id="newTaskInput" placeholder="أضف تاسك أو تعديل طلبه العميل..." onkeydown="if(event.key==='Enter') addTaskToProject()" />
+          <button class="smart-btn mic" id="taskVoiceBtn" title="تسجيل بالصوت" onclick="startTaskVoice()">🎤</button>
+          <button class="smart-btn add" onclick="addTaskToProject()">+</button>
+        </div>
+        <div id="detTasksList"></div>
+      </div>
+
+      <!-- Payments Section -->
+      <div id="det-sub-payments" style="display:none">
+        <button class="btn btn-green btn-sm btn-block" style="margin-bottom:10px" onclick="openPaymentModal()">+ تسجيل دفعة مستلمة</button>
+        <div id="detPaymentsList"></div>
+      </div>
+
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11.5px; color:var(--text-muted)" id="detNotes"></span>
+        <button class="btn btn-danger btn-sm" onclick="deleteActiveProject()">🗑️ حذف المشروع</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Payment Modal -->
+  <div class="modal-backdrop" id="paymentModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">💵 تسجيل دفعة مستلمة</div>
+        <button class="close-btn" onclick="closeModal('paymentModal')">×</button>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">المبلغ المستلم</label>
+          <input type="number" class="form-control" id="payAmount" placeholder="مثلاً 2000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">طريقة الاستلام</label>
+          <select class="form-control" id="payMethod">
+            <option value="إنستاباي">⚡ إنستاباي</option>
+            <option value="فودافون كاش">📲 فودافون كاش</option>
+            <option value="كاش">💵 كاش</option>
+            <option value="تحويل بنكي">🏦 تحويل بنكي</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">التاريخ</label>
+          <input type="date" class="form-control" id="payDate" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ملاحظة</label>
+          <input type="text" class="form-control" id="payNote" placeholder="عربون / دفعة أولى / تسليم" />
+        </div>
+      </div>
+      <button class="btn btn-green btn-block" onclick="savePayment()">حفظ الدفعة</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ الإعدادات والنسخ الاحتياطي</div>
+        <button class="close-btn" onclick="closeModal('settingsModal')">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">اسمك أو اسم المكتب (يظهر في الفواتير)</label>
+        <input type="text" class="form-control" id="setStudioName" placeholder="مثلاً: م. سيف أحمد - استشارات هندسية" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">العملة الافتراضية</label>
+        <select class="form-control" id="setCurrency">
+          <option value="ج.م">جنيه مصري (ج.م)</option>
+          <option value="ر.س">ريال سعودي (ر.س)</option>
+          <option value="$">دولار ($)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-bottom:14px" onclick="saveSettings()">حفظ الإعدادات</button>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+        <div class="grid-2">
+          <button class="btn btn-outline btn-sm" onclick="exportBackup()">💾 نسخة احتياطية</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('restoreFile').click()">📥 استرجاع نسخة</button>
+          <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-outline btn-sm" onclick="loadDemoData(); closeModal('settingsModal')">✨ بيانات تجريبية</button>
+          <button class="btn btn-danger btn-sm" onclick="resetAllData()">🗑️ مسح الكل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'shoghly_pwa_v1';
+    let currentFilter = 'all';
+    let activeProjectId = null;
+
+    const STATUS_MAP = {
+      new: { label: 'جديد', cls: 'badge-new' },
+      active: { label: 'شغال', cls: 'badge-active' },
+      revisions: { label: 'تعديلات', cls: 'badge-revisions' },
+      done: { label: 'تم التسليم', cls: 'badge-done' }
+    };
+
+    const defaultState = () => ({
+      settings: {
+        studioName: '',
+        currency: 'ج.م',
+        dark: false,
+        privacy: false
+      },
+      projects: []
+      // project: { id, name, client, phone, total, due, status, notes, tasks: [{id, text, done}], payments: [{id, amount, method, date, note}], createdAt }
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+      } catch { return defaultState(); }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (activeProjectId && document.getElementById('detailModal').classList.contains('open')) {
+        renderProjectDetail();
+      }
+    }
+
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    function fmt(num) {
+      if (state.settings.privacy) return '****';
+      return Math.round(Number(num) || 0).toLocaleString('ar-EG') + ' ' + (state.settings.currency || 'ج.م');
+    }
+
+    function getProjectStats(p) {
+      const paid = (p.payments || []).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const remain = Math.max(0, (Number(p.total) || 0) - paid);
+      const totalTasks = (p.tasks || []).length;
+      const doneTasks = (p.tasks || []).filter(t => t.done).length;
+      const taskPct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : (p.status === 'done' ? 100 : 0);
+      return { paid, remain, totalTasks, doneTasks, taskPct };
+    }
+
+    // ==================== THEME & PRIVACY ====================
+    function applyTheme() {
+      document.body.classList.toggle('dark', !!state.settings.dark);
+      document.getElementById('themeBtn').textContent = state.settings.dark ? '☀️' : '🌙';
+      document.getElementById('privacyBtn').textContent = state.settings.privacy ? '🙈' : '👁️';
+      document.getElementById('studioSub').textContent = state.settings.studioName || 'إدارة المشاريع والدفعات';
+    }
+    function toggleTheme() { state.settings.dark = !state.settings.dark; saveState(); }
+    function togglePrivacy() {
+      state.settings.privacy = !state.settings.privacy;
+      saveState();
+      showToast(state.settings.privacy ? 'تم إخفاء الأرقام 👁️' : 'تم إظهار الأرقام');
+    }
+
+    // ==================== RENDER ALL ====================
+    function renderAll() {
+      applyTheme();
+      document.getElementById('demoBanner').style.display = state.projects.length === 0 ? 'block' : 'none';
+      renderHome();
+      renderProjects();
+      renderFinance();
+    }
+
+    function renderHome() {
+      let totalRemain = 0, totalCollected = 0, activeCount = 0;
+      const pendingTasks = [];
+
+      state.projects.forEach(p => {
+        const st = getProjectStats(p);
+        totalRemain += st.remain;
+        totalCollected += st.paid;
+        if (p.status !== 'done') activeCount++;
+        (p.tasks || []).filter(t => !t.done).forEach(t => {
+          pendingTasks.push({ projId: p.id, projName: p.name, client: p.client, task: t });
+        });
+      });
+
+      document.getElementById('heroRemaining').textContent = fmt(totalRemain);
+      document.getElementById('heroCollected').textContent = fmt(totalCollected);
+      document.getElementById('heroActiveCount').textContent = activeCount;
+      document.getElementById('heroPendingTasks').textContent = pendingTasks.length;
+      document.getElementById('pendingTasksBadge').textContent = pendingTasks.length;
+
+      // Global Pending Tasks
+      document.getElementById('globalTasksList').innerHTML = pendingTasks.length
+        ? pendingTasks.slice(0, 8).map(item => `
+            <div class="list-item">
+              <div class="list-left">
+                <button class="checkbox-btn" onclick="toggleTask('${item.projId}', '${item.task.id}')"></button>
+                <div class="item-info" onclick="openProjectDetail('${item.projId}')" style="cursor:pointer">
+                  <div class="item-title">${escapeHtml(item.task.text)}</div>
+                  <div class="item-sub">💼 ${escapeHtml(item.projName)} • ${escapeHtml(item.client)}</div>
+                </div>
+              </div>
+            </div>`).join('')
+        : '<div class="empty-state">ممتاز! مفيش تاسكات معلقة حالياً 🎉</div>';
+
+      // Active Projects
+      const actives = state.projects.filter(p => p.status !== 'done').slice(0, 4);
+      document.getElementById('homeProjectsList').innerHTML = actives.length
+        ? actives.map(p => {
+            const st = getProjectStats(p);
+            const sm = STATUS_MAP[p.status] || STATUS_MAP.active;
+            return `
+              <div class="list-item" style="cursor:pointer" onclick="openProjectDetail('${p.id}')">
+                <div class="item-info">
+                  <div class="item-title">${escapeHtml(p.name)} <span class="badge ${sm.cls}">${sm.label}</span></div>
+                  <div class="item-sub">${escapeHtml(p.client)} • إنجاز ${st.taskPct}%</div>
+                </div>
+                <div style="text-align:left">
+                  <div style="font-size:13.5px; font-weight:800; color:${st.remain > 0 ? 'var(--danger)' : 'var(--green)'}">
+                    ${st.remain > 0 ? 'باقي ' + fmt(st.remain) : 'خالص ✓'}
+                  </div>
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="empty-state">مفيش مشاريع شغالة دلوقتي.</div>';
+    }
+
+    function setStatusFilter(status, btn) {
+      currentFilter = status;
+      document.querySelectorAll('#statusFilterChips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const q = (document.getElementById('projSearch').value || '').trim().toLowerCase();
+      const list = state.projects.filter(p => {
+        if (currentFilter !== 'all' && p.status !== currentFilter) return false;
+        if (q && !`${p.name} ${p.client}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('projectsList').innerHTML = list.length
+        ? list.map(p => {
+            const st = getProjectStats(p);
+            const sm = STATUS_MAP[p.status] || STATUS_MAP.active;
+            return `
+              <div class="proj-card" onclick="openProjectDetail('${p.id}')">
+                <div class="proj-top">
+                  <div>
+                    <div class="proj-title">${escapeHtml(p.name)}</div>
+                    <div class="proj-client">👤 ${escapeHtml(p.client)} ${p.due ? '• 📅 ' + p.due : ''}</div>
+                  </div>
+                  <span class="badge ${sm.cls}">${sm.label}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-muted); margin-bottom:4px;">
+                  <span>التاسكات (${st.doneTasks}/${st.totalTasks})</span>
+                  <span>${st.taskPct}%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${st.taskPct}%"></div></div>
+                <div class="proj-meta">
+                  <span>المستلم: <strong style="color:var(--green)">${fmt(st.paid)}</strong></span>
+                  <span>المتبقي: <strong style="color:${st.remain > 0 ? 'var(--danger)' : 'var(--green)'}">${fmt(st.remain)}</strong></span>
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="empty-state">مفيش مشاريع مطابقة.</div>';
+    }
+
+    function renderFinance() {
+      let totalVal = 0, collected = 0, remaining = 0;
+      const allPays = [];
+      state.projects.forEach(p => {
+        const st = getProjectStats(p);
+        totalVal += Number(p.total || 0);
+        collected += st.paid;
+        remaining += st.remain;
+        (p.payments || []).forEach(pay => {
+          allPays.push({ ...pay, projName: p.name, client: p.client, projId: p.id });
+        });
+      });
+
+      allPays.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      document.getElementById('finTotalValue').textContent = fmt(totalVal);
+      document.getElementById('finCollected').textContent = fmt(collected);
+      document.getElementById('finRemaining').textContent = fmt(remaining);
+      document.getElementById('finPayCount').textContent = allPays.length;
+
+      document.getElementById('allPaymentsList').innerHTML = allPays.length
+        ? allPays.map(pay => `
+            <div class="list-item" style="cursor:pointer" onclick="openProjectDetail('${pay.projId}')">
+              <div class="item-info">
+                <div class="item-title">${escapeHtml(pay.projName)} (${escapeHtml(pay.client)})</div>
+                <div class="item-sub">${pay.method} • ${pay.date} ${pay.note ? '• ' + escapeHtml(pay.note) : ''}</div>
+              </div>
+              <div style="font-weight:800; color:var(--green)">+${fmt(pay.amount)}</div>
+            </div>`).join('')
+        : '<div class="empty-state">لسه مفيش دفعات مسجلة.</div>';
+    }
+
+    // ==================== NAVIGATION & MODALS ====================
+    function switchTab(tab) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+    });
+
+    // ==================== PROJECT CRUD ====================
+    function openProjectModal(proj = null) {
+      document.getElementById('projModalTitle').textContent = proj ? '✏️ تعديل المشروع' : '💼 مشروع جديد';
+      document.getElementById('editProjId').value = proj ? proj.id : '';
+      document.getElementById('pName').value = proj ? proj.name : '';
+      document.getElementById('pClient').value = proj ? proj.client : '';
+      document.getElementById('pPhone').value = proj ? (proj.phone || '') : '';
+      document.getElementById('pTotal').value = proj ? (proj.total || '') : '';
+      document.getElementById('pDue').value = proj ? (proj.due || '') : '';
+      document.getElementById('pStatus').value = proj ? proj.status : 'active';
+      document.getElementById('pNotes').value = proj ? (proj.notes || '') : '';
+      openModal('projectModal');
+    }
+
+    function saveProject() {
+      const id = document.getElementById('editProjId').value;
+      const name = document.getElementById('pName').value.trim();
+      const client = document.getElementById('pClient').value.trim();
+      const phone = document.getElementById('pPhone').value.trim();
+      const total = Number(document.getElementById('pTotal').value) || 0;
+      const due = document.getElementById('pDue').value;
+      const status = document.getElementById('pStatus').value;
+      const notes = document.getElementById('pNotes').value.trim();
+
+      if (!name || !client) return showToast('اكتب اسم المشروع واسم العميل');
+
+      if (id) {
+        const p = state.projects.find(x => x.id === id);
+        if (p) Object.assign(p, { name, client, phone, total, due, status, notes });
+      } else {
+        state.projects.unshift({
+          id: uid(), name, client, phone, total, due, status, notes,
+          tasks: [], payments: [], createdAt: new Date().toISOString()
+        });
+      }
+      saveState();
+      closeModal('projectModal');
+      showToast(id ? 'تم تعديل المشروع ✓' : 'تم إضافة المشروع ✓');
+    }
+
+    // ==================== PROJECT DETAIL ====================
+    function openProjectDetail(id) {
+      activeProjectId = id;
+      switchDetailSub('tasks');
+      renderProjectDetail();
+      openModal('detailModal');
+    }
+
+    function renderProjectDetail() {
+      const p = state.projects.find(x => x.id === activeProjectId);
+      if (!p) return;
+      const st = getProjectStats(p);
+      document.getElementById('detTitle').textContent = p.name;
+      document.getElementById('detClient').textContent = `👤 ${p.client}` + (p.due ? ` • 📅 التسليم: ${p.due}` : '');
+      document.getElementById('detStatus').value = p.status;
+      document.getElementById('detWaBtn').style.display = p.phone ? 'inline-flex' : 'none';
+      document.getElementById('detPaid').textContent = `${fmt(st.paid)} / ${fmt(p.total)}`;
+      document.getElementById('detRemain').textContent = fmt(st.remain);
+      document.getElementById('detNotes').textContent = p.notes ? `📝 ${p.notes}` : '';
+
+      // Tasks
+      document.getElementById('detTasksList').innerHTML = (p.tasks || []).length
+        ? p.tasks.map(t => `
+            <div class="list-item">
+              <div class="list-left">
+                <button class="checkbox-btn ${t.done ? 'checked' : ''}" onclick="toggleTask('${p.id}', '${t.id}')">${t.done ? '✓' : ''}</button>
+                <div class="item-title" style="${t.done ? 'text-decoration:line-through;opacity:0.55' : ''}">${escapeHtml(t.text)}</div>
+              </div>
+              <button class="mini-btn" onclick="deleteTask('${p.id}', '${t.id}')">🗑️</button>
+            </div>`).join('')
+        : '<div class="empty-state">سجّل أي تاسك أو تعديل يطلبه العميل هنا عشان ميسقطش.</div>';
+
+      // Payments
+      document.getElementById('detPaymentsList').innerHTML = (p.payments || []).length
+        ? p.payments.map(pay => `
+            <div class="list-item">
+              <div class="item-info">
+                <div class="item-title" style="color:var(--green)">+${fmt(pay.amount)}</div>
+                <div class="item-sub">${pay.method} • ${pay.date} ${pay.note ? '• ' + escapeHtml(pay.note) : ''}</div>
+              </div>
+              <button class="mini-btn" onclick="deletePayment('${p.id}', '${pay.id}')">🗑️</button>
+            </div>`).join('')
+        : '<div class="empty-state">لسه مستلمتش دفعات من المشروع ده.</div>';
+    }
+
+    function switchDetailSub(sub) {
+      document.getElementById('det-sub-tasks').style.display = sub === 'tasks' ? 'block' : 'none';
+      document.getElementById('det-sub-payments').style.display = sub === 'payments' ? 'block' : 'none';
+      document.getElementById('detTabTasks').classList.toggle('active', sub === 'tasks');
+      document.getElementById('detTabPays').classList.toggle('active', sub === 'payments');
+    }
+
+    function changeDetailStatus() {
+      const p = state.projects.find(x => x.id === activeProjectId);
+      if (!p) return;
+      p.status = document.getElementById('detStatus').value;
+      saveState();
+      showToast('تم تحديث حالة المشروع ✓');
+    }
+
+    function editActiveProject() {
+      const p = state.projects.find(x => x.id === activeProjectId);
+      if (p) openProjectModal(p);
+    }
+
+    function deleteActiveProject() {
+      if (!confirm('حذف المشروع بكل تاسكاته ودفعاته؟')) return;
+      state.projects = state.projects.filter(x => x.id !== activeProjectId);
+      activeProjectId = null;
+      closeModal('detailModal');
+      saveState();
+      showToast('تم حذف المشروع');
+    }
+
+    // ==================== TASKS + VOICE ====================
+    function addTaskToProject() {
+      const inp = document.getElementById('newTaskInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      const p = state.projects.find(x => x.id === activeProjectId);
+      if (!p) return;
+      p.tasks.push({ id: uid(), text, done: false });
+      inp.value = '';
+      saveState();
+    }
+
+    function toggleTask(projId, taskId) {
+      const p = state.projects.find(x => x.id === projId);
+      const t = p?.tasks.find(x => x.id === taskId);
+      if (t) { t.done = !t.done; saveState(); }
+    }
+
+    function deleteTask(projId, taskId) {
+      const p = state.projects.find(x => x.id === projId);
+      if (p) { p.tasks = p.tasks.filter(x => x.id !== taskId); saveState(); }
+    }
+
+    function startTaskVoice() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return showToast('المتصفح لا يدعم التسجيل الصوتي');
+      const btn = document.getElementById('taskVoiceBtn');
+      const rec = new SpeechRec();
+      rec.lang = 'ar-EG';
+      btn.classList.add('recording');
+      showToast('اتكلم دلوقتي لتسجيل التاسك... 🎤');
+      rec.onresult = (e) => {
+        btn.classList.remove('recording');
+        document.getElementById('newTaskInput').value = e.results[0][0].transcript;
+        addTaskToProject();
+        showToast('تم إضافة التاسك بالصوت ✓');
+      };
+      rec.onerror = () => { btn.classList.remove('recording'); showToast('حاول تاني وتأكد من إذن المايك'); };
+      rec.onend = () => btn.classList.remove('recording');
+      rec.start();
+    }
+
+    // ==================== PAYMENTS ====================
+    function openPaymentModal() {
+      document.getElementById('payAmount').value = '';
+      document.getElementById('payNote').value = '';
+      document.getElementById('payDate').value = new Date().toISOString().slice(0, 10);
+      openModal('paymentModal');
+      setTimeout(() => document.getElementById('payAmount').focus(), 100);
+    }
+
+    function savePayment() {
+      const amount = Number(document.getElementById('payAmount').value);
+      const method = document.getElementById('payMethod').value;
+      const date = document.getElementById('payDate').value || new Date().toISOString().slice(0, 10);
+      const note = document.getElementById('payNote').value.trim();
+      if (!amount || amount <= 0) return showToast('اكتب مبلغ صحيح');
+      const p = state.projects.find(x => x.id === activeProjectId);
+      if (!p) return;
+      p.payments.unshift({ id: uid(), amount, method, date, note });
+      saveState();
+      closeModal('paymentModal');
+      showToast(`تم تسجيل دفعة ${fmt(amount)} ✓`);
+    }
+
+    function deletePayment(projId, payId) {
+      const p = state.projects.find(x => x.id === projId);
+      if (p) { p.payments = p.payments.filter(x => x.id !== payId); saveState(); }
+    }
+
+    // ==================== WHATSAPP & PDF INVOICE ====================
+    function formatPhoneForWA(phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('01')) return '2' + digits;
+      return digits;
+    }
+
+    function openClientWhatsApp() {
+      const p = state.projects.find(x => x.id === activeProjectId);
+      if (!p || !p.phone) return;
+      window.open(`https://wa.me/${formatPhoneForWA(p.phone)}`, '_blank');
+    }
+
+    function shareStatementWA() {
+      const p = state.projects.find(x => x.id === activeProjectId);
+      if (!p) return;
+      const st = getProjectStats(p);
+      const cur = state.settings.currency || 'ج.م';
+      let msg = `أهلاً ${p.client} 👋\nملخص حساب مشروع: *${p.name}*\n\n`;
+      msg += `• القيمة الإجمالية: ${Number(p.total).toLocaleString('ar-EG')} ${cur}\n`;
+      msg += `• إجمالي المدفوع: ${st.paid.toLocaleString('ar-EG')} ${cur}\n`;
+      msg += `• المتبقي: *${st.remain.toLocaleString('ar-EG')} ${cur}*\n`;
+      if (p.payments.length) {
+        msg += `\nسجل الدفعات:\n`;
+        p.payments.forEach(pay => {
+          msg += `- ${Number(pay.amount).toLocaleString('ar-EG')} ${cur} (${pay.method} - ${pay.date})${pay.note ? ' ' + pay.note : ''}\n`;
+        });
+      }
+      const url = p.phone
+        ? `https://wa.me/${formatPhoneForWA(p.phone)}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function printProjectInvoice() {
+      const p = state.projects.find(x => x.id === activeProjectId);
+      if (!p) return;
+      const st = getProjectStats(p);
+      const cur = state.settings.currency || 'ج.م';
+      const studio = state.settings.studioName || 'بيان حساب / فاتورة مشروع';
+      const today = new Date().toISOString().slice(0, 10);
+
+      document.getElementById('printInvoice').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #4f46e5; padding-bottom:12px; margin-bottom:18px;">
+          <div>
+            <h2 style="margin:0; color:#4f46e5;">${escapeHtml(studio)}</h2>
+            <div style="font-size:12px; color:#64748b;">كشف حساب وفاتورة مشروع</div>
+          </div>
+          <div style="font-size:12px; text-align:left;">التاريخ: ${today}</div>
+        </div>
+        <div class="inv-box">
+          <div><strong>المشروع:</strong> ${escapeHtml(p.name)}</div>
+          <div><strong>العميل:</strong> ${escapeHtml(p.client)} ${p.phone ? '— ' + escapeHtml(p.phone) : ''}</div>
+          ${p.due ? `<div><strong>موعد التسليم:</strong> ${p.due}</div>` : ''}
+        </div>
+        <table class="inv-table">
+          <thead><tr><th>البيان</th><th>القيمة</th></tr></thead>
+          <tbody>
+            <tr><td>القيمة الإجمالية للمشروع</td><td><strong>${Number(p.total).toLocaleString('ar-EG')} ${cur}</strong></td></tr>
+            <tr><td>إجمالي الدفعات المستلمة</td><td style="color:#047857;"><strong>${st.paid.toLocaleString('ar-EG')} ${cur}</strong></td></tr>
+            <tr><td>المبلغ المتبقي</td><td style="color:#dc2626;"><strong>${st.remain.toLocaleString('ar-EG')} ${cur}</strong></td></tr>
+          </tbody>
+        </table>
+        ${p.payments.length ? `
+          <h4 style="margin:18px 0 6px;">تفاصيل الدفعات المستلمة:</h4>
+          <table class="inv-table">
+            <thead><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظة</th></tr></thead>
+            <tbody>
+              ${p.payments.map(pay => `<tr><td>${pay.date}</td><td>${Number(pay.amount).toLocaleString('ar-EG')} ${cur}</td><td>${pay.method}</td><td>${escapeHtml(pay.note || '—')}</td></tr>`).join('')}
+            </tbody>
+          </table>` : ''}
+      `;
+      window.print();
+    }
+
+    // ==================== SETTINGS, BACKUP, DEMO ====================
+    function openSettingsModal() {
+      document.getElementById('setStudioName').value = state.settings.studioName || '';
+      document.getElementById('setCurrency').value = state.settings.currency || 'ج.م';
+      openModal('settingsModal');
+    }
+
+    function saveSettings() {
+      state.settings.studioName = document.getElementById('setStudioName').value.trim();
+      state.settings.currency = document.getElementById('setCurrency').value;
+      saveState();
+      closeModal('settingsModal');
+      showToast('تم حفظ الإعدادات ✓');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `shoghly-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      showToast('تم حفظ النسخة الاحتياطية 💾');
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.projects) throw new Error();
+          state = Object.assign(defaultState(), parsed);
+          saveState();
+          closeModal('settingsModal');
+          showToast('تم استرجاع البيانات بنجاح ✓');
+        } catch { showToast('ملف النسخة الاحتياطية غير صالح'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadDemoData() {
+      state.projects = [
+        {
+          id: uid(), name: 'تصميم ولوحات شقة التجمع', client: 'م. كريم محمود', phone: '01012345678',
+          total: 12000, due: '2026-12-20', status: 'active', notes: 'تسليم لوحات كاد + ريفيت',
+          tasks: [
+            { id: uid(), text: 'تعديل توزيع الإضاءة في الريسبشن', done: true },
+            { id: uid(), text: 'إخراج لوحات السباكة والكهرباء للمطبخ', done: false },
+            { id: uid(), text: 'مراجعة مقاس باب البلكونة مع العميل', done: false }
+          ],
+          payments: [
+            { id: uid(), amount: 5000, method: 'إنستاباي', date: '2026-12-01', note: 'عربون بداية الشغل' }
+          ],
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: uid(), name: 'موديل BIM فيلا سكنية', client: 'مكتب النور الهندسي', phone: '01198765432',
+          total: 18000, due: '2026-12-15', status: 'revisions', notes: 'LOD 350 معماري',
+          tasks: [
+            { id: uid(), text: 'بناء الموديل المعماري كامل', done: true },
+            { id: uid(), text: 'تعديل شافت التكييف في الدور الأول', done: false }
+          ],
+          payments: [
+            { id: uid(), amount: 6000, method: 'تحويل بنكي', date: '2026-11-25', note: 'دفعة أولى' },
+            { id: uid(), amount: 6000, method: 'إنستاباي', date: '2026-12-05', note: 'دفعة تسليم مبدئي' }
+          ],
+          createdAt: new Date().toISOString()
+        }
+      ];
+      saveState();
+      showToast('تم تحميل البيانات التجريبية ✨');
+    }
+
+    function resetAllData() {
+      if (!confirm('متأكد إنك عاوز تمسح كل المشاريع والبيانات؟')) return;
+      state = defaultState();
+      saveState();
+      closeModal('settingsModal');
+      showToast('تم تصفير التطبيق');
+    }
+
+    // ==================== HELPERS ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
